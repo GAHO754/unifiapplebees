@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="x-ua-compatible" content="ie=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>Registro de Clientes | Portal Wi-Fi</title>
+  <meta name="description" content="Regístrate para recibir promociones y conectar al Wi-Fi." />
+  <meta property="og:title" content="Registro de Clientes | Portal Wi-Fi" />
+  <meta property="og:description" content="Regístrate para recibir promociones y conectar al Wi-Fi." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_MX" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <link rel="icon" type="image/png" sizes="16x16" href="manzanas.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="manzanas.png">
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Firebase (compat v9) - librerías -->
+  <script defer src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <noscript>
+    <div style="background:#fee; color:#900; padding:12px; text-align:center;">
+      Para usar este portal necesitas habilitar JavaScript.
+    </div>
+  </noscript>
+
+  <main class="card" role="main" aria-labelledby="title">
+    <div class="brand-bar" aria-hidden="true"></div>
+
+    <header class="brand-head">
+      <img src="manzanas.png" alt="Wendy’s" class="brand-logo" />
+      <div class="brand-title">
+        <h1 id="title">Regístrate</h1>
+        <p class="sub">Déjanos tus datos para recibir promociones.</p>
+      </div>
+    </header>
+
+    <div id="globalNotice" class="status" aria-live="polite" hidden></div>
+
+    <form id="leadForm" novalidate autocomplete="on" aria-describedby="formHelp">
+      <p id="formHelp" class="sr-only">
+      </p>
+
+      <div class="field">
+        <label for="fullName">Nombre completo</label>
+        <input id="fullName" name="fullName" type="text" required minlength="3" inputmode="text"
+               placeholder="Ingresa Nombre Completo" autocomplete="name" aria-required="true" />
+        <small class="err" data-for="fullName" aria-live="polite"></small>
+      </div>
+
+      <div class="field">
+        <label for="email">Correo electrónico</label>
+        <input id="email" name="email" type="email" required placeholder="Ingresa tu correo"
+               autocomplete="email" inputmode="email" aria-required="true" />
+        <small class="err" data-for="email" aria-live="polite"></small>
+      </div>
+
+      <div class="field">
+        <label for="phone">Número de teléfono</label>
+        <input id="phone" name="phone" type="tel" required inputmode="numeric" pattern="^[0-9]{10}$"
+               placeholder="10 dígitos" autocomplete="tel" aria-required="true" />
+        <small class="err" data-for="phone" aria-live="polite"></small>
+      </div>
+
+      <div class="field">
+        <label for="birthday">Fecha Nacimiento</label>
+        <input id="birthday" name="birthday" type="date" required autocomplete="bday" aria-required="true" />
+        <small class="err" data-for="birthday" aria-live="polite"></small>
+      </div>
+
+      <div class="checkbox">
+        <input id="terms" name="terms" type="checkbox" required aria-required="true" />
+        <label for="terms">
+          Acepto los <a id="termsLink" href="terminos.html" rel="noopener">Términos y Condiciones</a>
+        </label>
+      </div>
+      <small class="err" data-for="terms" aria-live="polite"></small>
+
+      <button id="btnSubmit" type="submit" aria-live="polite">Conectar</button>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <!-- Autosave/Restore del formulario -->
+  <script>
+    (function () {
+      const KEY = 'leadDraft';
+      const $ = id => document.getElementById(id);
+
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (raw) {
+          const d = JSON.parse(raw);
+          if (d.fullName) $('fullName').value = d.fullName;
+          if (d.email)    $('email').value    = d.email;
+          if (d.phone)    $('phone').value    = d.phone;
+          if (d.birthday) $('birthday').value = d.birthday;
+          if (typeof d.termsAccepted === 'boolean') $('terms').checked = d.termsAccepted;
+        }
+      } catch (_) {}
+
+      const save = () => {
+        const data = {
+          fullName:  $('fullName').value.trim(),
+          email:     $('email').value.trim(),
+          phone:     $('phone').value.trim(),
+          birthday:  $('birthday').value,
+          termsAccepted: $('terms').checked
+        };
+        try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (_) {}
+      };
+
+      ['fullName','email','phone','birthday','terms'].forEach(id => {
+        const el = $(id);
+        el && el.addEventListener('input', save);
+        el && el.addEventListener('change', save);
+      });
+
+      window.__leadDraft = { KEY, clear: () => localStorage.removeItem(KEY) };
+    })();
+  </script>
+
+  <!-- Inicialización de Firebase (archivo aparte) -->
+  <script defer src="init-firebase.js"></script>
+
+  <!-- Lógica principal -->
+  <script defer src="app.js"></script>
+</body>
+</html>
